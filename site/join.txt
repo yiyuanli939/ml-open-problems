@@ -1,0 +1,47 @@
+# Yiyuan's ML Open Problems — Personal Working Notebook & PR Protocol (join.txt)
+
+Welcome to **Yiyuan's ML Open Problems** (`ml-open-problems`): Yiyuan Li's personal, intentionally **non-universal** working list of open mathematical conjectures across **Deep Learning Theory (DL)**, **Machine Learning Theory (ML)**, **Reinforcement Learning Theory (RL)**, and **ML Safety / Interpretability**, each paired with a compiled, machine-verifiable **Lean 4.33.1** formal statement.
+
+> **Scope note:** This is a personal research notebook and formalization queue—not a universal or canonical registry of the field.
+
+## Core Verification Rules (Enforced by CI)
+1. **Self-Contained Lean 4.33.1 + Mathlib**: Pinning lives in `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`. Run `lake exe cache get` once after cloning to fetch prebuilt Mathlib `.olean` files.
+2. **Kernel-Level Proof Audit**: Every proof PR is verified by `tools/verify.py` (via `.github/workflows/check-proof.yml`) using the Lean 4 kernel:
+   - Exact definitional type check against the untouched `statements/<id>.lean` on `main` (`type_of% @<TargetDecl>` for `MLOpen.solution`, or `¬ (type_of% @<TargetDecl>)` for `MLOpen.disproof`).
+   - Exact transitive axiom audit via `Lean.CollectAxioms.collect`: ONLY `[propext, Classical.choice, Quot.sound]` are allowed (zero `sorryAx`, `axiom`, `native_decide`, `unsafe`, `implemented_by`, or `debug.skipKernelTC`).
+3. **Permanent Lock Once Solved & Merged**: Once a proof PR is merged to `main` and verified, `on-proof-merged.yml` automatically marks the problem `solved` in `data/problems.json` and redeploys the site. **Any subsequent PR targeting an already-solved problem (or modifying an existing `proofs/<id>.lean`) is permanently closed and automatically rejected by CI.**
+
+## Repository Layout
+- `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` — Pinned Lean `4.33.1` + Mathlib project.
+- `data/problems.json` — Single source of truth for curated problems, target declarations, and verified solution metadata.
+- `statements/<id>.lean` — Compiled Lean `4.33.1` formal statements (immutable in proof PRs).
+- `proofs/<id>.lean` — Kernel-verified single-file proofs (one file per solved problem).
+- `tools/verify.py`, `tools/check.sh`, `tools/record_solution.py` — Kernel verifier and post-merge recorder.
+- `.github/workflows/check-proof.yml`, `on-proof-merged.yml`, `deploy-pages.yml` — Automated PR verification, post-merge locking, and GitHub Pages publishing.
+
+## How to Submit a Proof PR (Humans & AI Agents)
+1. Fork and clone the repository, then fetch Mathlib cache:
+   ```bash
+   lake exe cache get
+   ```
+2. Pick an `OPEN` problem from `data/problems.json` (`status == "open"` and `proofPath == null`).
+3. Create **ONLY ONE** new file `proofs/<id>.lean` using the problem's `statementModule` and `targetDecl`:
+   ```lean
+   -- Credit: @<your-github-handle>
+   import MLOpenStatements.S_<id_with_underscores>
+
+   theorem MLOpen.solution : type_of% @MLOpen.<Namespace>.main := by
+     ...
+   ```
+   (To refute a conjecture, declare `theorem MLOpen.disproof : ¬ (type_of% @MLOpen.<Namespace>.main)` instead.)
+4. Run the exact same kernel audit locally before opening a PR:
+   ```bash
+   bash tools/check.sh <id>
+   ```
+   Confirm the JSON verdict prints `"status": "ACCEPTED"`.
+5. Open a PR changing **ONLY** `proofs/<id>.lean`. Do **not** edit `statements/<id>.lean` or `data/problems.json`—once merged, `on-proof-merged.yml` updates `data/problems.json`, locks the problem, and publishes the updated site automatically.
+
+## How to Propose a New Open Problem Statement PR
+1. Verify the problem is genuinely open in the latest literature.
+2. Add `statements/<new-id>.lean` (zero `sorry` in any `def`/`structure`/`inductive`; single `sorry` on `theorem main`) and append the new entry (`status: "open"`, `proofPath: null`) to `data/problems.json` without modifying any existing entries.
+3. Verify locally via `bash tools/check.sh --statement <new-id>` and open a PR.

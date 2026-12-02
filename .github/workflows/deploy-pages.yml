@@ -1,0 +1,48 @@
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["on-proof-merged"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Stage static bundle
+        run: |
+          mkdir -p _site/data _site/statements _site/proofs
+          cp -r site/* _site/
+          cp -r data/* _site/data/
+          cp -r statements/* _site/statements/
+          cp -r proofs/* _site/proofs/ 2>/dev/null || true
+          # Adjust relative paths inside staged bundle since site/* is promoted to root
+          sed -i 's|\.\./data/problems\.json|data/problems.json|g' _site/app.js _site/index.html
+          sed -i 's|`\.\./\${p\.statementPath}`|`\${p.statementPath}`|g' _site/app.js
+          sed -i 's|\.\./\${escapeHtml(p\.proofPath)}|${escapeHtml(p.proofPath)}|g' _site/app.js
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

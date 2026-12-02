@@ -1,0 +1,41 @@
+name = "ml_open_problems"
+keywords = ["math", "machine-learning", "lean4"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+# Staged copies of statements/*.lean compiled as importable modules by tools/verify.py
+[[lean_lib]]
+name = "MLOpenStatements"
+srcDir = ".lake_src"
+globs = ["MLOpenStatements.+"]
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warn.sorry = false
+
+# Compatibility module namespace for flagship ML-01 (hebbian-global-stability)
+[[lean_lib]]
+name = "OMAStatements"
+srcDir = ".lake_src"
+globs = ["OMAStatements.+"]
+[lean_lib.leanOptions]
+autoImplicit = true
+relaxedAutoImplicit = true
+warn.sorry = false
+
+# Staged copies of proofs/*.lean compiled with strict options
+[[lean_lib]]
+name = "MLOpenProofs"
+srcDir = ".lake_src"
+globs = ["MLOpenProofs.+"]
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false

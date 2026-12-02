@@ -1,0 +1,71 @@
+name: on-proof-merged
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'proofs/*.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: on-proof-merged-main
+  cancel-in-progress: false
+
+jobs:
+  record-solution:
+    name: Re-verify Merged Proof & Mark Problem Solved
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install elan and pinned Lean 4.33.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore Lake packages cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Fetch prebuilt Mathlib oleans
+        run: lake exe cache get
+
+      - name: Resolve merged PR metadata
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_JSON=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '.[0] // {}' 2>/dev/null || echo '{}')
+          PR_URL=$(echo "$PR_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("html_url",""))')
+          SOLVER=$(echo "$PR_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); u=d.get("user") or {}; print("@"+u["login"] if u.get("login") else "")')
+          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
+          echo "solver=$SOLVER" >> "$GITHUB_OUTPUT"
+
+      - name: Re-verify with Lean 4 kernel and update data/problems.json
+        env:
+          PR_URL: ${{ steps.meta.outputs.pr_url }}
+          SOLVER_HANDLE: ${{ steps.meta.outputs.solver }}
+        run: python3 tools/record_solution.py
+
+      - name: Commit updated data/problems.json to main
+        run: |
+          if git diff --quiet data/problems.json; then
+            echo "No changes to data/problems.json."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/problems.json
+          git commit -m "[bot] Mark kernel-verified proof solved and lock problem"
+          git push origin HEAD:main

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yiyuan's ML Open Problems — Formalizable Conjectures in DL, ML &amp; RL Theory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-title">Yiyuan's ML Open Problems</span>
+        <span class="brand-tag">Personal List · Lean 4</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Problems</a>
+        <a href="join.txt" target="_blank">Protocol (join.txt)</a>
+        <a href="https://github.com/yiyuanli939/ml-open-problems" target="_blank">GitHub Repo</a>
+        <a href="https://github.com/yiyuanli939/ml-open-problems/pulls" class="nav-cta" target="_blank">Submit Proof PR</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-eyebrow">Personal Working Notebook · Non-Universal · Lean 4</div>
+      <h1>Yiyuan's Personal List of Open Problems in DL, ML &amp; RL Theory</h1>
+      <p class="hero-lead">
+        A private, opinionated, and intentionally <strong>non-universal</strong> working list maintained by Yiyuan Li. This is not an exhaustive or canonical survey of machine learning theory—just a small personal selection of mathematically sharp open conjectures across DL, ML, RL, and Safety that I want to understand deeply and formalize in <strong>Lean 4</strong>.
+      </p>
+      <div class="manifesto-strip">
+        <strong>Scope &amp; Perspective:</strong> This site reflects one researcher's personal taste, active reading notes, and Lean 4 formalization queue—not community consensus or a field-wide benchmark. Inclusion simply means I find the conjecture crisp enough to state without ambiguity and worth exploring with human–AI theorem proving.
+      </div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-label">Personal Working Problems</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-solved" style="color: var(--solved-fg);">—</div>
+          <div class="stat-label">Solved (Lean 4 Kernel Verified)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-formal" style="color: var(--formal-fg);">—</div>
+          <div class="stat-label">Lean 4 Formal Statements Ready</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-tracks">DL · ML · RL</div>
+          <div class="stat-label">Core Theory Tracks (+ Safety)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Filter problems">
+      <div class="pill-group" id="track-filters">
+        <button class="filter-pill active" data-track="ALL">All Tracks</button>
+        <button class="filter-pill" data-track="DL">DL Theory</button>
+        <button class="filter-pill" data-track="ML">ML Theory</button>
+        <button class="filter-pill" data-track="RL">RL Theory</button>
+        <button class="filter-pill" data-track="Safety">Safety &amp; Interp</button>
+      </div>
+      <div class="pill-group" id="status-filters">
+        <button class="filter-pill active" data-status="ALL">All Status</button>
+        <button class="filter-pill" data-status="solved">Solved</button>
+        <button class="filter-pill" data-status="formalized">Open · Lean 4 Ready</button>
+      </div>
+      <div class="search-wrap">
+        <input type="search" id="search-input" class="search-input" placeholder="Search titles, authors, topics..." />
+      </div>
+    </section>
+
+    <section class="problem-list" id="problem-list">
+      <div class="empty-state">Loading problem registry...</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Yiyuan's ML Open Problems</strong> · A personal, non-universal working notebook by Yiyuan Li · Pinned Lean 4.33.1</div>
+      <div><a href="join.txt">join.txt</a> · <a href="../data/problems.json">problems.json</a></div>
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
