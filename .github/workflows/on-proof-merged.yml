@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: read
+  pull-requests: write
 
 concurrency:
   group: on-proof-merged-main
@@ -58,7 +58,9 @@ jobs:
           SOLVER_HANDLE: ${{ steps.meta.outputs.solver }}
         run: python3 tools/record_solution.py
 
-      - name: Commit updated data/problems.json to main
+      - name: Commit updated data/problems.json to main (or open bot PR if protected)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet data/problems.json; then
             echo "No changes to data/problems.json."
@@ -68,4 +70,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/problems.json
           git commit -m "[bot] Mark kernel-verified proof solved and lock problem"
-          git push origin HEAD:main
+          if ! git push origin HEAD:main; then
+            BRANCH="bot/mark-solved-${GITHUB_RUN_ID}"
+            git checkout -b "$BRANCH"
+            git push origin "$BRANCH"
+            gh pr create --base main --head "$BRANCH" \
+              --title "[bot] Mark newly merged kernel-verified proof as solved" \
+              --body "Automated update of \`data/problems.json\` after kernel re-verification of newly merged proof on \`main\`. (Note: duplicate proof PRs are already blocked immediately by \`proofs/<id>.lean\` existing on \`main\`.)"
+          fi
